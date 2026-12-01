@@ -105,7 +105,7 @@ def main():
     r.click(key("<")); ok("delete removes a whole two-byte letter, not half of it", shown() == "Hello worł_", shown())
     r.click(key("ab")); k = r.keys(kb)[1]; ok("shift on the Polish layer gives capitals", "Ł" in k and "Ą" in k, sorted(k))
     r.click(key("Ż")); ok("one tap on shift is one capital: Ż is inserted and the layer is lower case again", shown() == "Hello worłŻ_" and "ż" in r.keys(kb)[1], shown())
-    r.click(key("abc")); r.click(key("123")); k = r.keys(kb)[1]; ok("the symbol layer has digits and punctuation", all(c in k for c in "1234567890") and "!" in k and "?" in k, sorted(k))
+    r.click(key("abc")); r.click(key("123")); k = r.keys(kb)[1]; ok("the symbol layer has digits and punctuation", all(c in k for c in "1234567890") and "!" in k and "?" in k and "." in k and "," in k and "*" in k, sorted(k))
     r.click(key("!")); ok("a symbol is inserted as is", shown() == "Hello worłŻ!_", shown()); r.click(key("abc"))
     # ---- the counter and the limit
     ok("the counter shows the length in bytes", r.used(kb) == 14, r.alltext(kb))

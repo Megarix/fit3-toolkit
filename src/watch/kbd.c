@@ -66,7 +66,7 @@ typedef struct {
     char buf[KB_MAX + 4], disp[KB_MAX + 8], t_cnt[TXT_MAX];
 } Kb;
 
-static const char *const ROW_SYM[3] = { "1234567890", "@#$%&-+()/", "*\"':;!?" };
+static const char *const ROW_SYM[3] = { "1234567890", "@#$%&-+()/", ".,*\"':;!?" };
 #define KB_PUNCT1 ".,?!'-:;"                                      /* the punctuation rows of the extra-letters layer */
 #define KB_PUNCT2 "()/+=_"
 
@@ -140,15 +140,16 @@ static void kb_build(Kb *k) {
             const char *rest = kb_take(L->extra, 10, r0); kb_row(k, r0, 3, 253, 0, up);
             if (*rest) { kb_take(rest, 10, r1); kb_row(k, r1, 3, 253, 56, up); r2 = KB_PUNCT1; } else { kb_row(k, KB_PUNCT1, 3, 253, 56, 0); r2 = KB_PUNCT2; }
         } else { kb_row(k, L->rows[0], 3, 253, 0, up); kb_row(k, L->rows[1], 3, 253, 56, up); r2 = L->rows[2]; }
-        { char t[24]; kb_take(r2, 7, t); kb_row(k, t, 41, 219, 112, k->layer == 2 ? 0 : up); }
+        { char t[24]; int sym = k->layer == 2;                    /* the symbol layer has no shift key: its last row gets the whole width and holds nine keys, the others sit right of the shift key */
+          kb_take(r2, sym ? 9 : 7, t); kb_row(k, t, sym ? 3 : 41, 253, 112, sym ? 0 : up); }
         if (k->layer != 2) kb_key(k, 3, 112, 36, 50, k->shift ? "AB" : "ab", K_SHIFT, 0, k->shift ? C_BTN : C_BTN_OFF);
-        kb_key(k, 222, 112, 31, 50, "<", K_DEL, 0, C_BTN_OFF);
         kb_key(k, 3, 168, 60, 50, k->layer == 2 ? "abc" : "123", k->layer == 2 ? K_ABC : K_SYM, 0, C_BTN_OFF);
         if (L->extra[0]) {                                       /* a language with extra letters: a key for their layer, captioned with the first two */
             char cap[8]; kb_take(L->extra, 2, cap);
             kb_key(k, 66, 168, 60, 50, k->layer == 3 ? "abc" : cap, k->layer == 3 ? K_ABC : K_EXTRA, 0, C_BTN_OFF);
-            kb_key(k, 129, 168, 124, 50, " ", K_SPACE, 0, C_BTN_OFF);
-        } else kb_key(k, 66, 168, 187, 50, " ", K_SPACE, 0, C_BTN_OFF);
+            kb_key(k, 129, 168, 90, 50, " ", K_SPACE, 0, C_BTN_OFF);
+        } else kb_key(k, 66, 168, 153, 50, " ", K_SPACE, 0, C_BTN_OFF);
+        kb_key(k, 222, 168, 31, 50, "<", K_DEL, 0, C_BTN_OFF);          /* delete: right of the space bar, on the bottom row */
     } else {                                                     /* multi-tap: a 3 x 4 pad */
         for (int d = 1; d <= 9; d++) {
             char lab[24]; int n = 0, glyphs = 0; const char *g = L->group[d];
