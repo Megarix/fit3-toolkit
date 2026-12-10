@@ -20,8 +20,6 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    outputs:
-      apk: ${{ steps.apk.outputs.name }}
     # Pull requests (also from forks) get no secrets: they build an unsigned debug APK only.
     env:
       SIGN: ${{ github.event_name != 'pull_request' }}
@@ -106,6 +104,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha=$(cut -d' ' -f1 "dist/${{ needs.build.outputs.apk }}.sha256")
+          sha=$(cut -d' ' -f1 dist/*.sha256)
           gh release create "$GITHUB_REF_NAME" dist/*.apk dist/*.sha256 --repo "$GITHUB_REPOSITORY" \
             --title "$GITHUB_REF_NAME" --notes "SHA-256: \`$sha\`"
