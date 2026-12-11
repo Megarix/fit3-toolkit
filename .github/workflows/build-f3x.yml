@@ -1,0 +1,43 @@
+name: Build my .f3x apps
+
+# Builds every my-apps/NAME.c into NAME.f3x. If my-apps/NAME_icon.png (64x64) exists it is the icon.
+# Run it by hand: Actions tab -> "Build my .f3x apps" -> Run workflow. Download the file from the run's Artifacts.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['my-apps/**', '.github/workflows/build-f3x.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install numpy Pillow
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
+
+      - name: Build and check each app
+        run: |
+          shopt -s nullglob
+          mkdir -p dist
+          apps=(my-apps/*.c)
+          if [ ${#apps[@]} -eq 0 ]; then echo "::error::no .c files in my-apps/"; exit 1; fi
+          for src in "${apps[@]}"; do
+            stem=$(basename "$src" .c)
+            icon=()
+            if [ -f "my-apps/${stem}_icon.png" ]; then icon=(--icon "my-apps/${stem}_icon.png"); fi
+            python3 -I src/f3x/build_f3x.py "$src" "dist/$stem.f3x" "${icon[@]}"
+            python3 -I src/f3x/build_f3x.py --check "dist/$stem.f3x"
+          done
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f3x-apps
+          path: dist/*.f3x
+          retention-days: 30
